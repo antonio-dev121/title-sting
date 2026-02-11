@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Title Sting - By Anson Liu</title>
+
+<style>
+body {
+  margin: 0;
+  background: black;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  font-family: Arial, sans-serif;
+  overflow: hidden;
+}
+
+button {
+  padding: 12px 25px;
+  font-size: 18px;
+  cursor: pointer;
+  border: none;
+  background: #ffff00;
+  font-weight: bold;
+  margin-bottom: 20px;
+}
+
+#titleSting {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  opacity: 0;
+}
+
+#stingVisual {
+  display: flex;
+  align-items: center;
+}
+
+/* Pixel Pac-Man */
+#pixelPacman {
+  width: 40px;
+  height: 40px;
+  background: yellow;
+  position: relative;
+  margin-right: 20px;
+}
+
+/* Mouth */
+#pixelPacman::after {
+  content: '';
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  background: black;
+  clip-path: polygon(50% 50%, 100% 25%, 100% 75%);
+  animation: chomp 0.25s infinite alternate;
+}
+
+@keyframes chomp {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(30deg); }
+}
+
+#creatorText {
+  font-size: 32px;
+  font-weight: bold;
+  color: yellow;
+}
+
+#mediaIcons {
+  font-size: 20px;
+  color: cyan;
+  margin-top: 20px;
+  opacity: 0;
+}
+</style>
+</head>
+
+<body>
+
+<button id="playBtn">Play Animation</button>
+
+<div id="titleSting">
+  <div id="stingVisual">
+    <div id="pixelPacman"></div>
+    <span id="creatorText">By Anson Liu</span>
+  </div>
+  <div id="mediaIcons">🎮 I like to listen to music and play games 🎵</div>
+</div>
+
+<script>
+const playBtn = document.getElementById("playBtn");
+const sting = document.getElementById("titleSting");
+const visual = document.getElementById("stingVisual");
+const icons = document.getElementById("mediaIcons");
+
+let audioCtx;
+
+// 🔊 Arcade Beep
+function playBeep(freq = 880, duration = 0.25) {
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+
+  osc.type = "square";
+  osc.frequency.value = freq;
+  gain.gain.value = 0.5;
+
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+
+  osc.start();
+  osc.stop(audioCtx.currentTime + duration);
+}
+
+// 🎮 Pac-Man Waka Sound
+function playWaka() {
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+
+  osc.type = "triangle";
+  osc.frequency.setValueAtTime(600, audioCtx.currentTime);
+  osc.frequency.exponentialRampToValueAtTime(200, audioCtx.currentTime + 0.15);
+
+  gain.gain.value = 0.4;
+
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+
+  osc.start();
+  osc.stop(audioCtx.currentTime + 0.15);
+}
+
+function startAnimation() {
+
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+  playBtn.style.display = "none";
+  sting.style.display = "flex";
+  sting.style.opacity = 0;
+  icons.style.opacity = 0;
+
+  let start = null;
+
+  function animate(timestamp) {
+    if (!start) start = timestamp;
+    const progress = timestamp - start;
+
+    sting.style.opacity = Math.min(progress / 800, 1);
+
+    const slide = Math.max(-150 + (progress / 5), 0);
+    visual.style.transform = `translateX(${slide}px) scale(${1 + 0.15 * Math.sin(progress / 200)})`;
+
+    if (progress > 400) icons.style.opacity = 1;
+
+    if (progress < 5000) {
+      requestAnimationFrame(animate);
+    } else {
+      sting.style.transition = "opacity 1s ease";
+      sting.style.opacity = 0;
+
+      setTimeout(() => {
+        sting.style.display = "none";
+        playBtn.style.display = "block";
+      }, 1000);
+    }
+  }
+
+  // 🔊 Play Sounds
+  setTimeout(() => playBeep(1000), 100);
+  setTimeout(() => playWaka(), 600);
+
+  requestAnimationFrame(animate);
+}
+
+playBtn.addEventListener("click", startAnimation);
+</script>
+
+</body>
+</html>
+
